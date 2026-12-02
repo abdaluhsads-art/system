@@ -188,12 +188,15 @@
   .auth-wrap{display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 20px);}
   .auth-card{width:100%;max-width:340px;background:var(--card);border:1px solid var(--border);
     border-radius:var(--radius-lg);padding:24px 20px;box-shadow:var(--shadow);}
+  .workspace-brand{display:none;}
+  #confirm-sale{margin-bottom:20px;}
 </style>
+<link rel="stylesheet" href="/assets/inventory-desktop.css">
 </head>
 <body>
 <div id="app">
-  <div id="content"><div class="loading">جارِ التحميل...</div></div>
-  <div id="bottomnav" style="display:none"></div>
+  <nav id="bottomnav" aria-label="أقسام النظام" style="display:none"></nav>
+  <main id="content"><div class="loading">جارِ التحميل...</div></main>
   <div id="modal-root"><div class="overlay" data-action="close-modal"></div><div class="sheet" id="sheet-body"></div></div>
   <div id="save-error" style="display:none;position:fixed;bottom:76px;left:50%;transform:translateX(-50%);
     background:var(--rose);color:#fff;padding:9px 18px;border-radius:12px;font-size:12px;font-weight:700;
@@ -246,6 +249,7 @@ async function initAuth(){
 }
 
 function renderAuth(){
+  document.getElementById("app").classList.remove("workspace-ready");
   document.getElementById("bottomnav").style.display = "none";
   document.getElementById("content").innerHTML = `
     <div class="auth-wrap">
@@ -537,6 +541,7 @@ function render(){
   const content = document.getElementById("content");
   const nav = document.getElementById("bottomnav");
   if(!state.ready){ content.innerHTML = '<div class="loading">جارِ التحميل...</div>'; return; }
+  document.getElementById("app").classList.add("workspace-ready");
   nav.style.display = "flex";
   renderNav();
   if(state.tab==="home") renderHome();
@@ -554,11 +559,13 @@ function renderNav(){
     {id:"customers", label:"العملاء", ic:"👥"},
     {id:"reports", label:"التقارير", ic:"📊"},
   ];
-  document.getElementById("bottomnav").innerHTML = items.map(it=>`
-    <button data-goto="${it.id}" class="${state.tab===it.id?'active':''}">
-      <span style="font-size:18px">${it.ic}</span>
-      <span class="lbl">${it.label}</span>
-    </button>`).join("");
+  document.getElementById("bottomnav").innerHTML = `
+    <div class="workspace-brand"><img src="/assets/system.svg" alt="" width="36" height="36"><strong>الديون والمخزون</strong></div>
+    ${items.map(it=>`
+      <button data-goto="${it.id}" ${state.tab===it.id?'class="active" aria-current="page"':''}>
+        <span class="nav-icon" style="font-size:18px" aria-hidden="true">${it.ic}</span>
+        <span class="lbl">${it.label}</span>
+      </button>`).join("")}`;
 }
 
 /* ---------------- HOME ---------------- */
@@ -574,7 +581,7 @@ function renderHome(){
 
   document.getElementById("content").innerHTML = `
     <div class="topbar"><h1>الرئيسية</h1><button class="icon-btn" id="logout-btn" title="تسجيل الخروج">⎋</button></div>
-    <div class="grid2">
+    <div class="grid2 desktop-metrics">
       <button class="tile"><div class="icon" style="background:var(--teal-soft)">💰</div>
         <div class="val">${fmt(todayTotal)} ${CURRENCY}</div><div class="lbl">المبيعات اليوم</div></button>
       <button class="tile"><div class="icon" style="background:var(--emerald-soft)">📈</div>
@@ -882,6 +889,7 @@ function renderSale(){
     </div>
     ${ui.saleDone ? `<div class="notice success">✔ تم حفظ الفاتورة بنجاح</div>` : ""}
     ${ui.saleError ? `<div class="notice" role="alert">${esc(ui.saleError)}</div>` : ""}
+    <div class="sale-workspace"><div>
     <button class="btn btn-primary btn-block" id="open-picker" style="margin-bottom:14px">+ اختر منتج</button>
     ${ui.cart.length===0 ? '<div class="empty" style="margin-top:8px">أضف منتجًا لبدء عملية البيع.</div>' :
       `<div id="cart-list">${ui.cart.map(it=>{
@@ -898,7 +906,8 @@ function renderSale(){
           </div>
         </div>`;
       }).join("")}</div>`}
-    ${ui.cart.length>0 ? `
+    </div>
+    ${ui.cart.length>0 ? `<div class="sale-checkout">
       <label class="field"><div class="field-label">العميل (اختياري للبيع النقدي)</div>
         <div class="chip-select" id="open-customer-picker">
           ${selectedCustomer ? `<span>👤 ${esc(selectedCustomer.name)}</span>` : `<span class="placeholder">بيع نقدي بدون عميل — اضغط للبحث واختيار عميل</span>`}
@@ -922,8 +931,10 @@ function renderSale(){
       </div>
       ${remaining>0 && !ui.saleCustomerId ? '<div class="notice">يوجد مبلغ متبقي — اختر عميلاً لتسجيله كدين، أو أكمل الدفع بالكامل.</div>' : ""}
       ${!stockOk ? '<div class="notice" style="background:var(--rose-soft);color:var(--rose);border-color:#F2C9C4">إحدى الكميات المطلوبة أكبر من رصيد المحل.</div>' : ""}
-      <button class="btn btn-block ${canSell?'btn-primary':'btn-disabled'}" id="confirm-sale" ${canSell?'':'disabled'} style="margin-bottom:20px">${ui.editingSaleId ? "حفظ التعديلات" : "حفظ الفاتورة"}</button>
+      <button class="btn btn-block ${canSell?'btn-primary':'btn-disabled'}" id="confirm-sale" ${canSell?'':'disabled'}>${ui.editingSaleId ? "حفظ التعديلات" : "حفظ الفاتورة"}</button>
+    </div>
     ` : ""}
+    </div>
   `;
 
   document.getElementById("open-picker").onclick = openProductPicker;
@@ -1082,7 +1093,7 @@ function renderCustomers(keepFocus=false){
     <div class="sort-row">
       ${filters.map(([value,label])=>`<button class="sort-chip ${ui.customerFilter===value?"active":""}" data-debt-filter="${value}" aria-pressed="${ui.customerFilter===value}">${label}</button>`).join("")}
     </div>
-    ${list.length===0 ? '<div class="empty">لا يوجد عملاء مطابقين.</div>' :
+    <div id="customer-list">${list.length===0 ? '<div class="empty">لا يوجد عملاء مطابقين.</div>' :
       list.map(c=>{
         const d = byCustomer.get(c.id);
         const tone = d.remaining>0 ? "rose" : d.status==="مدفوع" ? "emerald" : "";
@@ -1094,7 +1105,7 @@ function renderCustomers(keepFocus=false){
           ${last ? `<div class="last">آخر دفعة ${fmt(last.amount)} ${CURRENCY} · ${fmtDate(last.date)}</div>` : ""}
           </div>
         </button>`;
-      }).join("")}
+      }).join("")}</div>
   `;
   document.getElementById("add-customer").onclick = openCustomerForm;
   const search = document.getElementById("customer-search");
@@ -1446,7 +1457,7 @@ function renderReports(){
       <button data-period="month" class="${period==='month'?'active':''}">هذا الشهر</button>
       <button data-period="all" class="${period==='all'?'active':''}">الكل</button>
     </div>
-    <div class="grid2" style="margin-bottom:14px">
+    <div class="grid2 desktop-metrics" style="margin-bottom:14px">
       <div class="stat-box"><div class="val">${fmt(totalSales)} ${CURRENCY}</div><div class="lbl">إجمالي الإيرادات</div></div>
       <div class="stat-box"><div class="val">${fmt(collected)} ${CURRENCY}</div><div class="lbl">المبالغ المحصّلة</div></div>
       <div class="stat-box"><div class="val">${expenses ? fmt(spent)+" "+CURRENCY : "—"}</div><div class="lbl">المصاريف</div></div>
@@ -1457,14 +1468,16 @@ function renderReports(){
       expenses.length ? expenses.map(e=>`<div class="history-row static"><span class="grow"><b>${esc(e.name)}</b><span class="sub" style="display:block">${fmtDate(e.date)}</span></span><span class="amt">${fmt(e.amount)} ${CURRENCY}</span></div>`).join("") :
       '<div class="empty">لا توجد مصاريف بالفترة المحددة.</div>'}
     <div class="section-title">ملخّص المبيعات</div>
-    <div class="grid2" style="margin-bottom:14px">
+    <div class="grid2 desktop-metrics" style="margin-bottom:14px">
       <div class="stat-box"><div class="val">${fmt(totalProfit)} ${CURRENCY}</div><div class="lbl">ربح البيع قبل المصاريف</div></div>
       <div class="stat-box"><div class="val small">${esc(topProduct)}</div><div class="lbl">أكثر منتج مبيعًا</div></div>
       <div class="stat-box"><div class="val small">${esc(topDebtor)}</div><div class="lbl">أكثر عميل عليه دين</div></div>
     </div>
-    <div class="chart-card"><div class="ct">اتجاه المبيعات آخر 7 أيام</div><canvas id="trend-chart" height="160"></canvas></div>
-    <div class="chart-card"><div class="ct">أكثر المنتجات مبيعًا (${{day:"اليوم",week:"هذا الأسبوع",month:"هذا الشهر",all:"كل الفترات"}[period]})</div>
-      ${topProductsChartData.length===0 ? '<div class="empty">لا توجد مبيعات في هذه الفترة بعد.</div>' : '<canvas id="top-products-chart" height="180"></canvas>'}
+    <div class="report-charts">
+      <div class="chart-card"><div class="ct">اتجاه المبيعات آخر 7 أيام</div><canvas id="trend-chart" height="160"></canvas></div>
+      <div class="chart-card"><div class="ct">أكثر المنتجات مبيعًا (${{day:"اليوم",week:"هذا الأسبوع",month:"هذا الشهر",all:"كل الفترات"}[period]})</div>
+        ${topProductsChartData.length===0 ? '<div class="empty">لا توجد مبيعات في هذه الفترة بعد.</div>' : '<canvas id="top-products-chart" height="180"></canvas>'}
+      </div>
     </div>
     <div class="summary-card">
       <div class="kv"><span class="k">إجمالي الديون المستحقة (كل الفترات)</span><span class="v" style="color:var(--rose)">${fmt(totalDebt)} ${CURRENCY}</span></div>
