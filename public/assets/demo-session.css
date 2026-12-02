@@ -1,0 +1,7 @@
+#demo-bar { position: sticky; top: 0; z-index: 25; color: #fcf1e9; background: #241b18; border-bottom: 1px solid #645047; }
+.demo-bar-content { max-width: 1000px; min-height: 52px; margin: auto; padding: 6px 15px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; justify-content: space-between; }
+.demo-clock { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: 13px; font-weight: 700; }
+#demo-timer { direction: ltr; min-width: 46px; font-size: 16px; font-variant-numeric: tabular-nums; color: #ffbaa3; }
+#demo-exit { margin: 0; }
+#demo-exit button { min-height: 42px; padding-inline: 10px; color: inherit; background: transparent; border: 0; font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+#demo-exit button:focus-visible { outline: 2px solid #ffbaa3; }
