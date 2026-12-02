@@ -34,6 +34,7 @@ h1 span + span { color: var(--accent, #f08f72); }
   .art img { animation: image-in 900ms cubic-bezier(.2,.65,.22,1) both; }
   @keyframes copy-in { from { opacity: 0; transform: translateY(14px); } }
   @keyframes image-in { from { opacity: .35; transform: scale(1.045); } }
+  @keyframes mobile-image-in { from { opacity: .35; } }
 }
 @media (prefers-reduced-motion: reduce) { .action { transition: none; } }
 @media (max-width: 850px) {
@@ -41,15 +42,22 @@ h1 span + span { color: var(--accent, #f08f72); }
   .panel { display: contents; }
   .brand { order: 0; padding: 19px 23px; }
   .brand img { width: 35px; height: 35px; }
-  .art { order: 1; min-height: 0; height: clamp(225px, 34svh, 380px); margin-inline: 16px; border-radius: 7px; }
-  .art img { object-position: 51% 48%; }
-  .copy { order: 2; width: min(100%, 570px); margin: 0; padding: 26px 23px 22px; }
-  h1 { font-size: clamp(2.95rem, 9.8vw, 5rem); }
+  .art { order: 1; min-height: 0; width: min(calc(100% - 32px), 570px); margin-inline: auto; border-radius: 7px; }
+  .art img { position: static; display: block; width: 100%; height: auto; max-height: 380px; object-fit: contain; object-position: center; }
+  .copy { order: 2; width: min(100%, 570px); margin: 0 auto; padding: 26px 23px 22px; }
+  h1 { font-size: clamp(2.1rem, 13.6cqi, 5rem); }
   .summary { margin: .65rem 0 1.15rem; }
   .price { margin-bottom: 16px; }
   .credit { order: 3; margin-top: auto; padding: 0 23px 17px; }
 }
+@media (max-width: 850px) and (prefers-reduced-motion: no-preference) {
+  .art img { animation-name: mobile-image-in; }
+}
 @media (max-width: 420px) {
   .actions > * { flex: 1 1 105px; }
   .actions .action { min-width: 0; width: 100%; padding-inline: 10px; }
+}
+@media (max-width: 360px) {
+  .brand { padding-block: 14px; }
+  .copy { padding-block-start: 20px; }
 }

@@ -6,6 +6,7 @@ export const product = {
   productPrice: { amount: "10,000", currency: "د.ع" },
   productAccentColor: "#f08f72",
   heroAsset: "/assets/system-hero.webp",
+  mobileHeroAsset: { src: "/assets/system-hero-mobile.webp", width: 1200, height: 800 },
   loginRoute: "/login",
   demoRoute: "/demo",
 };

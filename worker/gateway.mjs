@@ -4,7 +4,7 @@ const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
 
 export function ProductGatewayTemplate(product) {
   const { productName, productLogo, productHeadline, productBlurb, productPrice,
-    productAccentColor, heroAsset, loginRoute, demoRoute } = product;
+    productAccentColor, heroAsset, mobileHeroAsset, loginRoute, demoRoute } = product;
   return `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -38,7 +38,10 @@ export function ProductGatewayTemplate(product) {
       <footer class="credit" dir="ltr">by <b>TARVICO</b></footer>
     </div>
     <figure class="art">
-      <img src="${escape(heroAsset)}" alt="" width="1050" height="1312" fetchpriority="high">
+      <picture>
+        ${mobileHeroAsset ? `<source media="(max-width: 850px)" srcset="${escape(mobileHeroAsset.src)}" width="${escape(mobileHeroAsset.width)}" height="${escape(mobileHeroAsset.height)}">` : ""}
+        <img src="${escape(heroAsset)}" alt="" width="1050" height="1312" fetchpriority="high">
+      </picture>
     </figure>
   </main>
 </body>
