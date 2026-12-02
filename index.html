@@ -222,9 +222,12 @@ const SUPABASE_ANON_KEY = "sb_publishable_E67n8tWgQG6_CEjQkb1c7A_Cg16Az8K";
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let session = null;
-let authMode = "login"; // "login" | "signup"
 let authError = "";
-let authNotice = "";
+
+function showSignedInApp(){
+  if(!window.DemoAdapter && location.pathname === "/login") history.replaceState(null, "", "/app");
+  loadData();
+}
 
 async function initAuth(){
   const { data } = await sb.auth.getSession();
@@ -232,13 +235,14 @@ async function initAuth(){
   sb.auth.onAuthStateChange((_event, s)=>{
     const wasSignedIn = !!session;
     session = s;
-    if(session && !wasSignedIn){ loadData(); }
+    if(session && !wasSignedIn){ showSignedInApp(); }
     else if(!session){
+      if(!window.DemoAdapter && location.pathname.startsWith("/app")) history.replaceState(null, "", "/login");
       state = { data:{ products:[], customers:[], sales:[], payments:[], expenses:null }, tab:"home", ready:false };
       renderAuth();
     }
   });
-  if(session) loadData(); else renderAuth();
+  if(session) showSignedInApp(); else renderAuth();
 }
 
 function renderAuth(){
@@ -248,24 +252,15 @@ function renderAuth(){
       <div class="auth-card">
         <h1 style="text-align:center;margin-bottom:4px;">الديون والمخزون</h1>
         <div style="text-align:center;color:var(--muted);font-size:12.5px;margin-bottom:20px;">
-          ${authMode==="login" ? "سجّل الدخول لمتابعة عملك" : "أنشئ حسابًا جديدًا"}
+          سجّل الدخول لمتابعة عملك
         </div>
         ${authError ? `<div class="notice">${esc(authError)}</div>` : ""}
-        ${authNotice ? `<div class="notice success">${esc(authNotice)}</div>` : ""}
         <label class="field"><div class="field-label">البريد الإلكتروني</div><input class="in" id="auth-email" type="email" inputmode="email" autocomplete="email"></label>
-        <label class="field"><div class="field-label">كلمة المرور</div><input class="in" id="auth-pass" type="password" autocomplete="${authMode==='login'?'current-password':'new-password'}"></label>
-        <button class="btn btn-primary btn-block" id="auth-submit">${authMode==="login" ? "تسجيل الدخول" : "إنشاء حساب"}</button>
-        <button class="link-btn" id="auth-toggle" style="display:block;margin:14px auto 0;">
-          ${authMode==="login" ? "ليس لديك حساب؟ أنشئ حسابًا" : "لديك حساب؟ سجّل الدخول"}
-        </button>
+        <label class="field"><div class="field-label">كلمة المرور</div><input class="in" id="auth-pass" type="password" autocomplete="current-password"></label>
+        <button class="btn btn-primary btn-block" id="auth-submit">تسجيل الدخول</button>
       </div>
     </div>
   `;
-  document.getElementById("auth-toggle").onclick = ()=>{
-    authMode = authMode==="login" ? "signup" : "login";
-    authError = ""; authNotice = "";
-    renderAuth();
-  };
   document.getElementById("auth-submit").onclick = submitAuth;
   const passField = document.getElementById("auth-pass");
   passField.onkeydown = (e)=>{ if(e.key==="Enter") submitAuth(); };
@@ -274,24 +269,13 @@ function renderAuth(){
 async function submitAuth(){
   const email = document.getElementById("auth-email").value.trim();
   const password = document.getElementById("auth-pass").value;
-  authError = ""; authNotice = "";
+  authError = "";
   if(!email || !password){ authError = "الرجاء إدخال البريد الإلكتروني وكلمة المرور"; renderAuth(); return; }
   if(password.length < 6){ authError = "كلمة المرور يجب ألا تقل عن 6 أحرف"; renderAuth(); return; }
   const btn = document.getElementById("auth-submit");
   btn.disabled = true; btn.textContent = "...";
-  if(authMode==="login"){
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if(error){ authError = error.message; renderAuth(); return; }
-  } else {
-    const { data, error } = await sb.auth.signUp({ email, password });
-    if(error){ authError = error.message; renderAuth(); return; }
-    if(!data.session){
-      authMode = "login";
-      authNotice = "تم إنشاء الحساب! تحقق من بريدك الإلكتروني لتفعيل الحساب ثم سجّل الدخول.";
-      renderAuth();
-      return;
-    }
-  }
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if(error){ authError = error.message; renderAuth(); }
 }
 
 async function signOut(){
