@@ -8,4 +8,4 @@ Before promoting a version and after promotion, check the welcome page, login, o
 
 ## Cloudflare build guard
 
-Both GitHub build triggers for this Worker (main and non-production branches) run `npx wrangler deploy --dry-run`. Pushes validate the build only and do not publish it. The old non-production trigger pushed the standalone HTML to the live Worker, removing its route handlers. Keep the dry-run guard until CI can build the full gateway bundle and verify the routes and inherited demo binding before release. Promote only the validated full Worker version from Cloudflare.
+Both GitHub builds for the System Worker (main and non-production branches) only check that the workspace source exists. Neither calls Wrangler or publishes to production. Keep automatic publishing off until CI builds the complete gateway with the inherited demo binding and verifies its routes. Promote only the tested, complete Worker from Cloudflare.
